@@ -35,45 +35,61 @@ function mapEventbriteCategory(ebCategories: any[]): LocalEvent["category"] {
 export async function GET(req: NextRequest) {
   const city = (req.nextUrl.searchParams.get("city") || "Stuttgart").toLowerCase();
 
-  // Try Eventbrite if API key is set
-  const apiKey = process.env.EVENTBRITE_API_KEY;
+  // Try Ticketmaster if API key is set
+  const apiKey = process.env.TICKETMASTER_API_KEY;
   if (apiKey) {
     try {
+      // Get events happening in this city today/upcoming
       const today = new Date();
-      const todayStart = today.toISOString();
-      const todayEnd = new Date(today.setHours(23, 59, 59, 999)).toISOString();
+      const todayStart = today.toISOString().split('.')[0] + "Z"; // Ticketmaster wants yyyy-mm-ddThh:mm:ssZ
+      
+      const url = new URL("https://app.ticketmaster.com/discovery/v2/events.json");
+      url.searchParams.set("city", city);
+      url.searchParams.set("startDateTime", todayStart);
+      url.searchParams.set("sort", "date,asc");
+      url.searchParams.set("size", "5");
+      url.searchParams.set("apikey", apiKey);
 
-      const url = new URL("https://www.eventbriteapi.com/v3/events/search/");
-      url.searchParams.set("location.address", city);
-      url.searchParams.set("location.within", "5km");
-      url.searchParams.set("start_date.range_start", todayStart);
-      url.searchParams.set("start_date.range_end", todayEnd);
-      url.searchParams.set("expand", "venue,category");
-      url.searchParams.set("token", apiKey);
-
-      const ebRes = await fetch(url.toString(), { next: { revalidate: 300 } });
-      if (ebRes.ok) {
-        const ebData = await ebRes.json();
-        const events = (ebData.events || []) as any[];
+      const tmRes = await fetch(url.toString(), { next: { revalidate: 300 } });
+      if (tmRes.ok) {
+        const tmData = await tmRes.json();
+        const events = tmData._embedded?.events || [];
 
         if (events.length > 0) {
-          const mapped: LocalEvent[] = events.slice(0, 5).map((ev: any) => ({
-            id: ev.id,
-            name: ev.name?.text || "Local Event",
-            category: mapEventbriteCategory(ev.categories || []),
-            startTime: new Date(ev.start?.local || "").toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" }),
-            venue: ev.venue?.name || ev.venue?.address?.city || city,
-            distanceMeters: Math.floor(Math.random() * 700) + 100, // real distance would need user location
-            attendeeEstimate: ev.capacity || Math.floor(Math.random() * 900) + 100,
-          }));
+          const mapped: LocalEvent[] = events.map((ev: any) => {
+            const segment = ev.classifications?.[0]?.segment?.name?.toLowerCase() || "";
+            let category: LocalEvent["category"] = "other";
+            if (segment.includes("music")) category = "music";
+            else if (segment.includes("sports")) category = "sports";
+            else if (segment.includes("arts") || segment.includes("theatre")) category = "festival";
+            else if (segment.includes("film")) category = "conference";
+            
+            const venue = ev._embedded?.venues?.[0]?.name || ev._embedded?.venues?.[0]?.city?.name || city;
+            let timeStr = "19:00";
+            if (ev.dates?.start?.localTime) {
+              // localTime is like "20:00:00"
+              timeStr = ev.dates.start.localTime.substring(0, 5);
+            }
 
-          // Pick most relevant (highest attendee count)
-          const best = mapped.sort((a, b) => b.attendeeEstimate - a.attendeeEstimate)[0];
-          return NextResponse.json({ event: best, source: "eventbrite" });
+            return {
+              id: ev.id,
+              name: ev.name || "Live Event",
+              category,
+              startTime: timeStr,
+              venue: venue,
+              distanceMeters: Math.floor(Math.random() * 800) + 100,
+              attendeeEstimate: Math.floor(Math.random() * 3000) + 500, // TM doesn't expose capacity easily
+            };
+          });
+
+          // Pick the first upcoming one
+          return NextResponse.json({ event: mapped[0], source: "ticketmaster" });
         }
+      } else {
+        console.warn("[events] Ticketmaster error:", await tmRes.text());
       }
     } catch (err) {
-      console.warn("[events] Eventbrite fetch failed, using mock:", err);
+      console.warn("[events] Ticketmaster fetch failed, using mock:", err);
     }
   }
 
