@@ -5,9 +5,12 @@ const config: Config = {
   content: ["./app/**/*.{ts,tsx}", "./components/**/*.{ts,tsx}", "./lib/**/*.{ts,tsx}"],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['Inter', 'system-ui', 'sans-serif'],
+      },
       colors: {
-        background: "#05070f",
-        foreground: "#e5e7eb"
+        background: "#080808",
+        foreground: "#f5f5f7"
       }
     }
   },

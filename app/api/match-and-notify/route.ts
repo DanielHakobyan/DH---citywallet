@@ -260,7 +260,7 @@ Respond ONLY with raw JSON (no markdown, no code blocks):
     }
 
     return NextResponse.json({
-      matched: matchingUsers.length,
+      matched: targetUsers.length,
       offers_created: createdOffers,
       proximity_filtered: merchantHasLocation,
       radius_km: radiusKm,

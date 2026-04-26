@@ -96,8 +96,8 @@ function OfferCard({
       initial={{ opacity: 0, y: 24, scale: 0.97 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, scale: 0.95, y: -10 }}
-      transition={{ type: "spring", stiffness: 300, damping: 30 }}
-      className="relative overflow-hidden rounded-3xl shadow-2xl"
+      transition={{ type: "spring", stiffness: 400, damping: 35 }}
+      className="relative overflow-hidden rounded-[28px] shadow-[0_20px_40px_-12px_rgba(0,0,0,0.5)] border border-white/10"
       style={{ background: gradients[colorTheme] ?? gradients.violet }}
     >
       {/* Noise overlay */}
@@ -130,7 +130,7 @@ function OfferCard({
         </div>
 
         {/* Content */}
-        <h3 className="text-2xl font-black leading-tight text-white mb-2 pr-4">{offer.headline}</h3>
+        <h3 className="title mb-3 pr-4">{offer.headline}</h3>
         {isSurprise && (
           <div className="inline-flex items-center gap-1.5 bg-white/15 border border-white/25 rounded-full px-3 py-1 mb-3">
             <Sparkles size={12} className="text-yellow-300" />
@@ -150,9 +150,9 @@ function OfferCard({
             <div className="relative flex-shrink-0">
               <button
                 onClick={() => setShowPrivacyTip(p => !p)}
-                className="text-white/30 hover:text-white/60 transition mt-0.5"
+                className="w-5 h-5 rounded-full bg-white/10 flex items-center justify-center text-white/50 hover:bg-white/20 hover:text-white transition mt-0.5"
               >
-                <Info size={13} />
+                <Info size={11} />
               </button>
               {showPrivacyTip && (
                 <div className="absolute right-0 top-6 z-50 w-64 rounded-2xl border border-white/15 bg-black/80 backdrop-blur-xl p-3 text-[11px] text-white/70 leading-relaxed shadow-2xl">
@@ -185,16 +185,16 @@ function OfferCard({
         </div>
 
         {/* Actions */}
-        <div className="mt-4 flex gap-3">
+        <div className="mt-5 flex gap-3">
           <button
             onClick={onDecline}
-            className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-2xl bg-black/30 text-white/60 hover:bg-black/50 hover:text-white transition"
+            className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-[18px] bg-black/20 text-white/60 hover:bg-black/40 hover:text-white transition"
           >
-            <X size={18} />
+            <X size={20} />
           </button>
           <button
             onClick={onClaim}
-            className="flex-1 flex items-center justify-center gap-2 rounded-2xl bg-white text-gray-900 font-black py-3 hover:bg-white/90 active:scale-[0.98] transition-all shadow-lg"
+            className="flex-1 flex items-center justify-center gap-2 rounded-[18px] bg-white text-black font-bold text-[15px] py-3 hover:bg-white/90 active:scale-[0.97] transition-all shadow-lg shadow-white/10"
           >
             {offer.context_used?.cta || "Claim Offer"} <ChevronRight size={18} />
           </button>
@@ -359,18 +359,18 @@ export default function DashboardPage() {
   return (
     <AuthGuard>
       <PageTransition>
-        <main className="max-w-2xl mx-auto space-y-8 pb-16 pt-4">
+        <main className="max-w-2xl mx-auto space-y-8 pb-16 pt-2">
 
           {/* Greeting */}
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-black">
+              <h1 className="title mb-1">
                 Hey, {user.name.split(" ")[0]} 👋
               </h1>
-              <p className="text-white/50 mt-1 text-sm">
+              <p className="text-white/45 text-[15px]">
                 {offers.length > 0
                   ? `You have ${offers.length} active offer${offers.length > 1 ? "s" : ""} waiting.`
-                  : "Your AI is scanning for the perfect deal right now."}
+                  : "Your AI is scanning for the perfect deal."}
               </p>
             </div>
           </div>
@@ -383,12 +383,9 @@ export default function DashboardPage() {
                   key={i}
                   initial={{ opacity: 0, scale: 0.9 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  transition={{ delay: i * 0.06 }}
-                  className={`flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-medium backdrop-blur-md
-                    ${pill.warn
-                      ? "border-red-400/30 bg-red-500/10 text-red-300"
-                      : "border-white/8 bg-white/5 text-white/70"
-                    }`}
+                  transition={{ delay: i * 0.05 }}
+                  className={`pill ${pill.warn ? "pill-rose" : "glass-hi text-white/70"}`}
+                  style={pill.warn ? {} : { padding: "6px 12px" }}
                 >
                   <pill.icon size={13} />
                   {pill.label}
@@ -399,12 +396,10 @@ export default function DashboardPage() {
               {signals.nearbyEvent && (() => {
                 const ev = signals.nearbyEvent!;
                 const colorMap: Record<string, string> = {
-                  music:    "bg-rose-500/20 border-rose-500/30 text-rose-300",
-                  festival: "bg-rose-500/20 border-rose-500/30 text-rose-300",
-                  sports:   "bg-orange-500/20 border-orange-500/30 text-orange-300",
-                  food:     "bg-emerald-500/20 border-emerald-500/30 text-emerald-300",
-                  conference:"bg-blue-500/20 border-blue-500/30 text-blue-300",
-                  other:    "bg-violet-500/20 border-violet-500/30 text-violet-300",
+                  music: "pill-violet", festival: "pill-violet",
+                  sports: "pill-amber", food: "pill-green",
+                  conference: "glass-hi text-blue-300 border-blue-500/20 bg-blue-500/10",
+                  other: "pill-violet"
                 };
                 const emojiMap: Record<string, string> = {
                   music: "🎵", festival: "🎭", sports: "🏟️", food: "🍽️", conference: "💼", other: "📅"
@@ -414,8 +409,9 @@ export default function DashboardPage() {
                   <motion.div
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.35 }}
-                    className={`flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-medium whitespace-nowrap ${cls}`}
+                    transition={{ delay: 0.3 }}
+                    className={`pill ${cls}`}
+                    style={{ padding: "6px 12px" }}
                   >
                     <span>{emojiMap[ev.category] ?? "📅"}</span>
                     <span>{ev.name.length > 22 ? ev.name.slice(0, 22) + "…" : ev.name}</span>
@@ -431,7 +427,7 @@ export default function DashboardPage() {
           <button
             onClick={generateAIOffer}
             disabled={!signals || generatingAI}
-            className="w-full flex items-center justify-center gap-2 rounded-2xl border border-violet-500/30 bg-violet-500/10 py-3.5 text-sm font-bold text-violet-300 hover:bg-violet-500/20 transition disabled:opacity-40 disabled:cursor-not-allowed"
+            className="w-full btn btn-primary flex items-center justify-center gap-2 py-4"
           >
             {generatingAI ? (
               <><Loader2 size={16} className="animate-spin" /> Generating your offer...</>
@@ -442,11 +438,11 @@ export default function DashboardPage() {
 
           {/* Offers section */}
           <section>
-            <div className="flex items-center gap-3 mb-5">
+            <div className="flex items-center gap-2.5 mb-5">
               <Zap size={18} className="text-amber-400" />
-              <h2 className="text-lg font-black">Your Live Offers</h2>
+              <h2 className="heading">Your Live Offers</h2>
               {offers.length > 0 && (
-                <span className="ml-auto text-xs font-bold bg-violet-500/20 text-violet-300 border border-violet-500/20 px-2.5 py-1 rounded-full">
+                <span className="ml-auto pill pill-violet text-[11px] px-2 py-0.5">
                   {offers.length} active
                 </span>
               )}
@@ -492,9 +488,9 @@ export default function DashboardPage() {
 
           {/* Context AI chain */}
           {signals?.logicChains?.[0] && signals.logicChains[0] !== "BASELINE_CONTEXTUAL_MATCH" && (
-            <div className="rounded-2xl border border-white/8 bg-white/3 p-4">
-              <p className="text-xs uppercase tracking-widest text-white/40 mb-3 font-bold">Live context signal</p>
-              <div className="flex flex-wrap items-center gap-2 text-xs">
+            <div className="surface p-5 mt-12">
+              <p className="caption mb-3">Live AI Context</p>
+              <div className="flex flex-wrap items-center gap-2 text-[13px] font-medium">
                 {[
                   signals.weather.temp < 10 ? "Cold weather" : "Mild weather",
                   signals.motion,
@@ -502,7 +498,7 @@ export default function DashboardPage() {
                 ].map((node, i) => (
                   <div key={i} className="flex items-center gap-2">
                     {i > 0 && <span className="text-violet-400/60">→</span>}
-                    <span className="rounded-lg bg-white/8 px-3 py-1.5 text-white/70 font-medium">{node}</span>
+                    <span className="rounded-[10px] bg-white/5 border border-white/10 px-3 py-1.5 text-white/70 shadow-sm">{node}</span>
                   </div>
                 ))}
               </div>

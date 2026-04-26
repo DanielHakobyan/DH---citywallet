@@ -108,30 +108,30 @@ export default function RegisterPage() {
                   key="step1"
                   initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }}
                   onSubmit={nextStep}
-                  className="space-y-5 relative z-10"
+                  className="space-y-4 relative z-10"
                 >
-                  <div className="flex items-center gap-2 mb-6">
-                    <div className="bg-violet-500/20 p-2 rounded-xl"><Target size={20} className="text-violet-400" /></div>
-                    <h2 className="text-2xl font-bold">The Basics</h2>
+                  <div className="flex items-center gap-2.5 mb-6">
+                    <div className="bg-violet-500/15 p-2 rounded-[14px]"><Target size={20} className="text-violet-400" /></div>
+                    <h2 className="title text-2xl">The Basics</h2>
                   </div>
 
                   <div className="space-y-4">
                     <div>
-                      <label className="text-xs font-medium text-white/60 uppercase tracking-wider pl-1 mb-1.5 block">Full Name</label>
-                      <input className="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3.5 focus:border-violet-500 focus:bg-white/5 focus:outline-none transition-all placeholder:text-white/20" placeholder="John Doe" value={form.name} onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))} required />
+                      <label className="label">Full Name</label>
+                      <input className="input" placeholder="John Doe" value={form.name} onChange={(e) => setForm((s) => ({ ...s, name: e.target.value }))} required />
                     </div>
                     <div>
-                      <label className="text-xs font-medium text-white/60 uppercase tracking-wider pl-1 mb-1.5 block">Email</label>
-                      <input className="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3.5 focus:border-violet-500 focus:bg-white/5 focus:outline-none transition-all placeholder:text-white/20" placeholder="john@example.com" type="email" value={form.email} onChange={(e) => setForm((s) => ({ ...s, email: e.target.value }))} required />
+                      <label className="label">Email address</label>
+                      <input className="input" placeholder="john@example.com" type="email" value={form.email} onChange={(e) => setForm((s) => ({ ...s, email: e.target.value }))} required />
                     </div>
                     <div>
-                      <label className="text-xs font-medium text-white/60 uppercase tracking-wider pl-1 mb-1.5 block">Password</label>
-                      <input className="w-full rounded-2xl border border-white/10 bg-black/40 px-4 py-3.5 focus:border-violet-500 focus:bg-white/5 focus:outline-none transition-all placeholder:text-white/20" placeholder="••••••••" type="password" value={form.password} onChange={(e) => setForm((s) => ({ ...s, password: e.target.value }))} required />
+                      <label className="label">Password</label>
+                      <input className="input" placeholder="••••••••" type="password" value={form.password} onChange={(e) => setForm((s) => ({ ...s, password: e.target.value }))} required />
                     </div>
                   </div>
 
-                  <button type="submit" className="w-full flex items-center justify-center gap-2 rounded-2xl bg-white text-black hover:bg-white/90 py-4 font-bold transition-all mt-6">
-                    Next Step <ArrowRight size={18} />
+                  <button type="submit" className="w-full btn btn-primary py-3.5 mt-6">
+                    Next Step <ArrowRight size={16} />
                   </button>
                 </motion.form>
               )}
