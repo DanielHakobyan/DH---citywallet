@@ -1,0 +1,72 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --bg-main: #0a0a0f;
+  --violet: #7c3aed;
+  --amber: #f59e0b;
+}
+
+body {
+  background: radial-gradient(circle at 20% 10%, rgba(124, 58, 237, 0.25), transparent 40%),
+    radial-gradient(circle at 80% 20%, rgba(245, 158, 11, 0.2), transparent 35%), var(--bg-main);
+  color: #e5e7eb;
+  min-height: 100vh;
+  font-feature-settings: "tnum" 1, "ss01" 1;
+}
+
+.glass {
+  @apply backdrop-blur-xl bg-white/5 border border-white/10;
+}
+
+.animated-blob {
+  position: absolute;
+  filter: blur(48px);
+  opacity: 0.4;
+  animation: floatBlob 16s ease-in-out infinite;
+}
+
+@keyframes floatBlob {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(12px, -18px, 0) scale(1.1); }
+}
+
+.conic-border {
+  position: relative;
+  border-radius: 1rem;
+}
+
+.conic-border::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  background: conic-gradient(from 0deg, #7c3aed, #f59e0b, #7c3aed);
+  animation: spinBorder 6s linear infinite;
+  z-index: 0;
+}
+
+.conic-border > * {
+  position: relative;
+  z-index: 1;
+}
+
+@keyframes spinBorder {
+  to { transform: rotate(360deg); }
+}
+
+.noise-overlay {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.09) 0.5px, transparent 0.5px);
+  background-size: 3px 3px;
+  mix-blend-mode: soft-light;
+}
+
+.section-title {
+  @apply text-3xl font-black tracking-tight md:text-4xl;
+}
+
+.surface {
+  @apply glass rounded-2xl;
+}
